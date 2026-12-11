@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>محفظة الكروت الذكية</title>
+  <title>محفظة NFC الذكية</title>
   <style>
     :root {
       --bg: #0d0f14;
@@ -39,7 +39,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 18px;
+      margin-bottom: 20px;
     }
 
     h1 {
@@ -56,11 +56,15 @@
     .btn {
       border: none;
       border-radius: 14px;
-      padding: 11px 16px;
-      font-size: 0.92rem;
+      padding: 12px 18px;
+      font-size: 0.95rem;
       font-weight: 600;
       cursor: pointer;
       transition: transform 0.12s ease, opacity 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
     }
 
     .btn:active {
@@ -87,13 +91,39 @@
       color: #fca5a5;
     }
 
-    /* Wallet Flip / Stack Deck */
+    /* Empty State */
+    .empty-state {
+      background: var(--surface);
+      border: 2px dashed rgba(255, 255, 255, 0.12);
+      border-radius: var(--radius);
+      padding: 40px 20px;
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .empty-icon {
+      font-size: 3rem;
+      margin-bottom: 12px;
+    }
+
+    .empty-state h2 {
+      font-size: 1.15rem;
+      margin: 0 0 8px;
+    }
+
+    .empty-state p {
+      color: var(--muted);
+      font-size: 0.9rem;
+      margin: 0 0 20px;
+      line-height: 1.5;
+    }
+
+    /* Wallet Flip Deck */
     .deck-controls {
       display: flex;
       align-items: center;
       justify-content: space-between;
       margin-bottom: 12px;
-      gap: 8px;
     }
 
     .counter {
@@ -103,14 +133,14 @@
 
     .wallet-stage {
       perspective: 1100px;
-      min-height: 225px;
+      min-height: 220px;
       position: relative;
       margin-bottom: 16px;
     }
 
     .card-visual {
       width: 100%;
-      min-height: 215px;
+      min-height: 210px;
       border-radius: var(--radius);
       padding: 22px;
       color: #fff;
@@ -118,10 +148,8 @@
       flex-direction: column;
       justify-content: space-between;
       box-shadow: 0 18px 36px rgba(0, 0, 0, 0.45);
-      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease;
+      transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
       transform-style: preserve-3d;
-      position: relative;
-      overflow: hidden;
       user-select: none;
       touch-action: pan-y;
     }
@@ -134,52 +162,54 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 12px;
     }
 
-    .card-type {
+    .card-badge {
       font-size: 0.78rem;
-      letter-spacing: 0.5px;
-      background: rgba(0, 0, 0, 0.28);
+      background: rgba(0, 0, 0, 0.3);
       padding: 5px 10px;
       border-radius: 999px;
     }
 
     .card-name {
-      font-size: 1.25rem;
+      font-size: 1.35rem;
       font-weight: 700;
-      margin-top: 8px;
+      margin-top: 10px;
     }
 
-    .card-number {
-      font-size: 1.12rem;
-      letter-spacing: 2px;
-      font-variant-numeric: tabular-nums;
-      opacity: 0.95;
+    .card-serial {
+      font-size: 1.05rem;
+      letter-spacing: 1.5px;
+      font-family: monospace;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 8px 12px;
+      border-radius: 10px;
+      direction: ltr;
+      text-align: left;
     }
 
     .card-bottom {
       display: flex;
       justify-content: space-between;
-      align-items: flex-end;
-      font-size: 0.85rem;
-      opacity: 0.92;
+      align-items: center;
+      font-size: 0.82rem;
+      opacity: 0.9;
     }
 
     .actions-row {
       display: grid;
-      grid-template-columns: 1fr 1fr auto;
+      grid-template-columns: 1fr auto auto;
       gap: 10px;
       margin-bottom: 18px;
     }
 
-    /* Quick Strip to Jump Between Cards */
+    /* Quick Strip */
     .card-strip {
       display: flex;
       gap: 8px;
       overflow-x: auto;
       padding-bottom: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
 
     .chip {
@@ -188,7 +218,7 @@
       color: var(--text);
       padding: 8px 14px;
       border-radius: 999px;
-      font-size: 0.84rem;
+      font-size: 0.85rem;
       white-space: nowrap;
       cursor: pointer;
     }
@@ -199,53 +229,70 @@
       color: #fff;
     }
 
-    /* Form & Status Box */
-    .panel {
+    /* Name Prompt Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.75);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal {
       background: var(--surface);
-      border: 1px solid rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: var(--radius);
-      padding: 18px;
-      margin-bottom: 14px;
+      padding: 22px;
+      width: 100%;
+      max-width: 380px;
     }
 
-    .panel h2 {
-      font-size: 1rem;
-      margin: 0 0 12px;
+    .modal h3 {
+      margin: 0 0 8px;
+      font-size: 1.15rem;
     }
 
-    .field {
-      margin-bottom: 12px;
-    }
-
-    label {
-      display: block;
-      font-size: 0.84rem;
+    .modal p {
       color: var(--muted);
-      margin-bottom: 5px;
+      font-size: 0.88rem;
+      margin: 0 0 16px;
     }
 
-    input, select, textarea {
+    input {
       width: 100%;
       background: var(--surface-2);
-      border: 1px solid rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.15);
       color: var(--text);
       border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.92rem;
+      padding: 12px;
+      font-size: 1rem;
+      margin-bottom: 14px;
     }
 
     .status-box {
       background: var(--surface-2);
       border-right: 4px solid var(--accent);
-      padding: 12px 14px;
+      padding: 14px;
       border-radius: 12px;
       font-size: 0.88rem;
       line-height: 1.5;
-      color: var(--text);
+    }
+
+    .scanning-pulse {
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.55; }
     }
 
     .hidden {
-      display: none;
+      display: none !important;
     }
   </style>
 </head>
@@ -253,123 +300,101 @@
   <div class="app">
     <header>
       <div>
-        <h1>محفظتي السريعة</h1>
-        <div class="sub">تبديل الكروت • حفظ البيانات • اختبار NFC</div>
+        <h1>محفظة NFC</h1>
+        <div class="sub">امسح الكارت لحفظه وتسميته تلقائياً</div>
       </div>
-      <button class="btn btn-primary" id="toggleAddBtn">+ Add New Card</button>
+      <button class="btn btn-primary" id="headerScanBtn">📡 Scan NFC</button>
     </header>
 
-    <div class="card-strip" id="cardStrip"></div>
-
-    <div class="deck-controls">
-      <button class="btn btn-ghost" id="prevBtn">→ السابق</button>
-      <span class="counter" id="counterText">كارت 1 من 1</span>
-      <button class="btn btn-ghost" id="nextBtn">التالي ←</button>
+    <!-- Empty State (Shown when 0 cards are saved) -->
+    <div class="empty-state" id="emptyState">
+      <div class="empty-icon">💳</div>
+      <h2>محفظتك فاضية حالياً</h2>
+      <p>اضغط على زر المسح بالأسفل، وقرّب أي كارت من ظهر الموبايل عشان يتسيف أوتوماتيك.</p>
+      <button class="btn btn-primary" id="emptyScanBtn" style="width: 100%;">
+        📡 ابدأ مسح أول كارت (Scan NFC)
+      </button>
     </div>
 
-    <div class="wallet-stage" id="walletStage">
-      <div class="card-visual" id="activeCard"></div>
-    </div>
+    <!-- Wallet View (Shown only after scanning cards) -->
+    <div id="walletView" class="hidden">
+      <div class="card-strip" id="cardStrip"></div>
 
-    <div class="actions-row">
-      <button class="btn btn-success" id="useCardBtn">Use This Card</button>
-      <button class="btn btn-ghost" id="nfcScanBtn">قراءة NFC</button>
-      <button class="btn btn-danger" id="deleteCardBtn">حذف</button>
-    </div>
+      <div class="deck-controls">
+        <button class="btn btn-ghost" id="prevBtn">→ السابق</button>
+        <span class="counter" id="counterText">كارت 1 من 1</span>
+        <button class="btn btn-ghost" id="nextBtn">التالي ←</button>
+      </div>
 
-    <!-- Add Card Panel -->
-    <section class="panel hidden" id="addPanel">
-      <h2>إضافة كارت جديد</h2>
-      <form id="addCardForm">
-        <div class="field">
-          <label for="cardTitle">اسم الكارت (مثال: كارت الكهرباء، فيزا البنك)</label>
-          <input id="cardTitle" type="text" required placeholder="كارت الكهرباء" />
-        </div>
-        <div class="field">
-          <label for="cardCategory">النوع</label>
-          <select id="cardCategory">
-            <option value="كهرباء وخدمات">كهرباء وخدمات</option>
-            <option value="Debit Card">Debit Card</option>
-            <option value="Credit Card">Credit Card</option>
-            <option value="مواصلات / عضوية">مواصلات / عضوية</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="cardRef">رقم الكارت أو آخر 4 أرقام / رقم العداد</label>
-          <input id="cardRef" type="text" placeholder="**** 4821 أو رقم العداد" />
-        </div>
-        <div class="field">
-          <label for="cardTheme">لون الكارت</label>
-          <select id="cardTheme">
-            <option value="linear-gradient(135deg, #0f766e, #10b981)">أخضر زمردي</option>
-            <option value="linear-gradient(135deg, #1d4ed8, #3b82f6)">أزرق ملكي</option>
-            <option value="linear-gradient(135deg, #7c2d12, #ea580c)">برتقالي دافئ</option>
-            <option value="linear-gradient(135deg, #312e81, #7c3aed)">بنفسجي داكن</option>
-          </select>
-        </div>
-        <div class="field">
-          <label for="cardNotes">ملاحظة (مكان الكارت أو معلومة مهمة)</label>
-          <input id="cardNotes" type="text" placeholder="موجود في جيب الشنطة الأمامي" />
-        </div>
-        <button class="btn btn-primary" type="submit" style="width: 100%;">حفظ الكارت</button>
-      </form>
-    </section>
+      <div class="wallet-stage">
+        <div class="card-visual" id="activeCard"></div>
+      </div>
+
+      <div class="actions-row">
+        <button class="btn btn-success" id="useCardBtn">Use This Card</button>
+        <button class="btn btn-ghost" id="renameBtn">تعديل الاسم</button>
+        <button class="btn btn-danger" id="deleteBtn">حذف</button>
+      </div>
+    </div>
 
     <div class="status-box" id="statusBox">
-      جاهز. يمكنك التقليب بين الكروت بالأزرار أو السحب يمين/يسار، ثم الضغط على <strong>Use This Card</strong>.
+      جاهز. اضغط على <strong>Scan NFC</strong> وقرّب الكارت من ظهر الهاتف.
+    </div>
+  </div>
+
+  <!-- Auto-Save & Name Prompt Modal -->
+  <div class="modal-backdrop hidden" id="nameModal">
+    <div class="modal">
+      <h3>✅ تم مسح وحفظ الكارت!</h3>
+      <p id="scannedSerialText">ID: --</p>
+      <form id="nameForm">
+        <label for="cardNameInput" style="display:block; margin-bottom:6px; font-size:0.9rem;">
+          تحب تسمي الكارت ده إيه؟
+        </label>
+        <input
+          id="cardNameInput"
+          type="text"
+          placeholder="مثال: كارت الكهرباء، كارت المترو..."
+          required
+          autocomplete="off"
+        />
+        <button type="submit" class="btn btn-primary" style="width: 100%;">حفظ الاسم</button>
+      </form>
     </div>
   </div>
 
   <script>
-    const STORAGE_KEY = "my_wallet_cards_v1";
-
-    const defaultCards = [
-      {
-        id: crypto.randomUUID(),
-        title: "كارت الكهرباء",
-        category: "كهرباء وخدمات",
-        ref: "عداد شقة - تذكير شحن",
-        notes: "تأكد من وضعه في مكان ثابت قبل الخروج",
-        theme: "linear-gradient(135deg, #0f766e, #10b981)",
-        nfcTagInfo: null
-      },
-      {
-        id: crypto.randomUUID(),
-        title: "Debit Card الأساسي",
-        category: "Debit Card",
-        ref: "•••• 1049",
-        notes: "للمشتريات اليومية والسحب",
-        theme: "linear-gradient(135deg, #1d4ed8, #3b82f6)",
-        nfcTagInfo: null
-      },
-      {
-        id: crypto.randomUUID(),
-        title: "Credit Card",
-        category: "Credit Card",
-        ref: "•••• 8832",
-        notes: "للطوارئ والحجوزات",
-        theme: "linear-gradient(135deg, #312e81, #7c3aed)",
-        nfcTagInfo: null
-      }
+    const STORAGE_KEY = "nfc_scanned_cards_only_v1";
+    const THEMES = [
+      "linear-gradient(135deg, #0f766e, #10b981)",
+      "linear-gradient(135deg, #1d4ed8, #3b82f6)",
+      "linear-gradient(135deg, #7c2d12, #ea580c)",
+      "linear-gradient(135deg, #312e81, #7c3aed)",
+      "linear-gradient(135deg, #831843, #db2777)"
     ];
 
+    // Starts completely empty unless the user already scanned cards before
     let cards = loadCards();
     let currentIndex = 0;
+    let isScanning = false;
 
+    const emptyStateEl = document.getElementById("emptyState");
+    const walletViewEl = document.getElementById("walletView");
     const activeCardEl = document.getElementById("activeCard");
     const counterTextEl = document.getElementById("counterText");
     const cardStripEl = document.getElementById("cardStrip");
     const statusBoxEl = document.getElementById("statusBox");
-    const addPanelEl = document.getElementById("addPanel");
+    const nameModalEl = document.getElementById("nameModal");
+    const cardNameInputEl = document.getElementById("cardNameInput");
+    const scannedSerialTextEl = document.getElementById("scannedSerialText");
 
     function loadCards() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return defaultCards;
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) && parsed.length ? parsed : defaultCards;
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
       } catch {
-        return defaultCards;
+        return [];
       }
     }
 
@@ -377,16 +402,30 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(cards));
     }
 
-    function setStatus(msg) {
-      statusBoxEl.innerHTML = msg;
+    function setStatus(html, scanning = false) {
+      statusBoxEl.innerHTML = html;
+      statusBoxEl.classList.toggle("scanning-pulse", scanning);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
     }
 
     function render(flip = false) {
-      if (!cards.length) {
-        cards = [defaultCards[0]];
-        currentIndex = 0;
-        saveCards();
+      if (cards.length === 0) {
+        emptyStateEl.classList.remove("hidden");
+        walletViewEl.classList.add("hidden");
+        return;
       }
+
+      emptyStateEl.classList.add("hidden");
+      walletViewEl.classList.remove("hidden");
 
       if (currentIndex < 0) currentIndex = cards.length - 1;
       if (currentIndex >= cards.length) currentIndex = 0;
@@ -403,15 +442,15 @@
       activeCardEl.innerHTML = `
         <div class="card-top">
           <div>
-            <span class="card-type">${escapeHtml(card.category)}</span>
-            <div class="card-name">${escapeHtml(card.title)}</div>
+            <span class="card-badge">NFC Scanned</span>
+            <div class="card-name">${escapeHtml(card.name)}</div>
           </div>
-          <span style="font-size:1.3rem;">📶</span>
+          <span style="font-size:1.4rem;">📶</span>
         </div>
-        <div class="card-number">${escapeHtml(card.ref || "بدون رقم مسجل")}</div>
+        <div class="card-serial">UID: ${escapeHtml(card.serial)}</div>
         <div class="card-bottom">
-          <span>${escapeHtml(card.notes || "لا توجد ملاحظات")}</span>
-          <span>${card.nfcTagInfo ? "NFC مسجل" : "يدوي"}</span>
+          <span>تاريخ المسح: ${escapeHtml(card.scannedAt)}</span>
+          <span>محفوظ</span>
         </div>
       `;
 
@@ -419,7 +458,7 @@
         .map(
           (c, idx) => `
           <button class="chip ${idx === currentIndex ? "active" : ""}" data-idx="${idx}">
-            ${escapeHtml(c.title)}
+            ${escapeHtml(c.name)}
           </button>
         `
         )
@@ -433,15 +472,87 @@
       });
     }
 
-    function escapeHtml(str) {
-      return String(str).replace(/[&<>"']/g, (m) => ({
-        "&": "&amp;",
-        "<": "&lt;",
-        ">": "&gt;",
-        '"': "&quot;",
-        "'": "&#39;"
-      }[m]));
+    async function startNfcScan() {
+      if (!("NDEFReader" in window)) {
+        setStatus(
+          "⚠️ متصفحك أو جهازك لا يدعم <strong>Web NFC</strong>. افتح الصفحة من متصفح <strong>Chrome على أندرويد</strong> عبر رابط <strong>HTTPS</strong> وفعّل NFC من إعدادات الموبايل."
+        );
+        return;
+      }
+
+      if (isScanning) {
+        setStatus("📡 وضع المسح شغال بالفعل... قرّب الكارت من ظهر الموبايل الآن.", true);
+        return;
+      }
+
+      try {
+        const ndef = new NDEFReader();
+        await ndef.scan();
+        isScanning = true;
+        setStatus("📡 <strong>جاري البحث عن كارت...</strong> قرّب الكارت من ظهر الموبايل دلوقتي.", true);
+
+        ndef.onreadingerror = () => {
+          setStatus("⚠️ حصل خطأ أثناء قراءة الكارت، حاول تقرّبه تاني بثبات.");
+        };
+
+        ndef.onreading = (event) => {
+          const serial = event.serialNumber || `TAG-${Date.now().toString().slice(-6)}`;
+
+          // Check if card was already scanned
+          const existingIndex = cards.findIndex((c) => c.serial === serial);
+          if (existingIndex !== -1) {
+            currentIndex = existingIndex;
+            render(true);
+            setStatus(`ℹ️ الكارت ده متسجل قبل كده باسم: <strong>${escapeHtml(cards[existingIndex].name)}</strong>.`);
+            return;
+          }
+
+          // Auto-save the scanned card immediately
+          const newCard = {
+            id: crypto.randomUUID(),
+            name: `كارت جديد #${cards.length + 1}`,
+            serial: serial,
+            scannedAt: new Date().toLocaleDateString("ar-EG"),
+            theme: THEMES[cards.length % THEMES.length]
+          };
+
+          cards.push(newCard);
+          currentIndex = cards.length - 1;
+          saveCards();
+          render(true);
+
+          setStatus(`✅ تم مسح الكارت (<strong>${escapeHtml(serial)}</strong>) وحفظه أوتوماتيك!`, false);
+
+          // Prompt user to name the saved card
+          openNameModal(serial, "");
+        };
+      } catch (err) {
+        isScanning = false;
+        setStatus(`❌ تعذر تشغيل NFC: ${escapeHtml(err.message || "تأكد من تفعيل NFC في الهاتف")}`);
+      }
     }
+
+    function openNameModal(serial, currentName) {
+      scannedSerialTextEl.textContent = `رقم الكارت (UID): ${serial}`;
+      cardNameInputEl.value = currentName;
+      nameModalEl.classList.remove("hidden");
+      setTimeout(() => cardNameInputEl.focus(), 100);
+    }
+
+    document.getElementById("nameForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const newName = cardNameInputEl.value.trim();
+      if (newName && cards[currentIndex]) {
+        cards[currentIndex].name = newName;
+        saveCards();
+        render(false);
+        setStatus(`💾 تم حفظ الكارت باسم: <strong>${escapeHtml(newName)}</strong>.`);
+      }
+      nameModalEl.classList.add("hidden");
+    });
+
+    document.getElementById("headerScanBtn").addEventListener("click", startNfcScan);
+    document.getElementById("emptyScanBtn").addEventListener("click", startNfcScan);
 
     document.getElementById("prevBtn").addEventListener("click", () => {
       currentIndex--;
@@ -453,7 +564,25 @@
       render(true);
     });
 
-    // Swipe support on card
+    document.getElementById("useCardBtn").addEventListener("click", () => {
+      const card = cards[currentIndex];
+      setStatus(`🟢 الكارت النشط الآن: <strong>${escapeHtml(card.name)}</strong> (UID: ${escapeHtml(card.serial)})`);
+    });
+
+    document.getElementById("renameBtn").addEventListener("click", () => {
+      const card = cards[currentIndex];
+      openNameModal(card.serial, card.name);
+    });
+
+    document.getElementById("deleteBtn").addEventListener("click", () => {
+      const removed = cards[currentIndex];
+      cards.splice(currentIndex, 1);
+      saveCards();
+      render(true);
+      setStatus(`🗑️ تم حذف الكارت: <strong>${escapeHtml(removed.name)}</strong>.`);
+    });
+
+    // Swipe support
     let touchStartX = 0;
     activeCardEl.addEventListener("touchstart", (e) => {
       touchStartX = e.changedTouches[0].screenX;
@@ -464,85 +593,6 @@
       if (Math.abs(diff) > 45) {
         currentIndex += diff < 0 ? 1 : -1;
         render(true);
-      }
-    });
-
-    document.getElementById("useCardBtn").addEventListener("click", () => {
-      const card = cards[currentIndex];
-      setStatus(
-        `تم اختيار الكارت: <strong>${escapeHtml(card.title)}</strong> (${escapeHtml(card.category)}).<br>` +
-        `ملاحظة: ${escapeHtml(card.notes || "تأكد من اصطحاب الكارت الفعلي إذا كان مطلوباً للقراءة على جهاز/عداد.")}`
-      );
-    });
-
-    document.getElementById("deleteCardBtn").addEventListener("click", () => {
-      if (cards.length === 1) {
-        setStatus("يجب أن يظل كارت واحد على الأقل في المحفظة.");
-        return;
-      }
-      const removed = cards[currentIndex];
-      cards.splice(currentIndex, 1);
-      saveCards();
-      render(true);
-      setStatus(`تم حذف الكارت: <strong>${escapeHtml(removed.title)}</strong>.`);
-    });
-
-    document.getElementById("toggleAddBtn").addEventListener("click", () => {
-      addPanelEl.classList.toggle("hidden");
-    });
-
-    document.getElementById("addCardForm").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const title = document.getElementById("cardTitle").value.trim();
-      const category = document.getElementById("cardCategory").value;
-      const ref = document.getElementById("cardRef").value.trim();
-      const theme = document.getElementById("cardTheme").value;
-      const notes = document.getElementById("cardNotes").value.trim();
-
-      if (!title) return;
-
-      cards.push({
-        id: crypto.randomUUID(),
-        title,
-        category,
-        ref,
-        notes,
-        theme,
-        nfcTagInfo: null
-      });
-
-      currentIndex = cards.length - 1;
-      saveCards();
-      e.target.reset();
-      addPanelEl.classList.add("hidden");
-      render(true);
-      setStatus(`تمت إضافة الكارت الجديد: <strong>${escapeHtml(title)}</strong>.`);
-    });
-
-    // Web NFC test scan (supported mainly on Android Chrome over HTTPS)
-    document.getElementById("nfcScanBtn").addEventListener("click", async () => {
-      if (!("NDEFReader" in window)) {
-        setStatus(
-          "المتصفح أو الجهاز الحالي لا يدعم <strong>Web NFC</strong>، كما أن المتصفحات لا تستطيع نسخ كروت البنوك أو كروت العدادات وعمل Replay لها. يمكنك استخدام الكارت كمنظم وتذكير هنا."
-        );
-        return;
-      }
-
-      try {
-        const ndef = new NDEFReader();
-        await ndef.scan();
-        setStatus("قرّب تاج/كارت NFC غير مشفر من ظهر الهاتف الآن...");
-
-        ndef.addEventListener("reading", ({ serialNumber }) => {
-          cards[currentIndex].nfcTagInfo = serialNumber || "Detected";
-          saveCards();
-          render(false);
-          setStatus(
-            `تم رصد إشارة NFC للكارت الحالي (Serial: <strong>${escapeHtml(serialNumber || "غير متوفر")}</strong>). لاحظ أن هذا تسجيل معلومة فقط وليس استنساخاً لكارت بنكي أو عداد.`
-          );
-        }, { once: true });
-      } catch (err) {
-        setStatus(`تعذر بدء قراءة NFC: ${escapeHtml(err.message || "تم الإلغاء أو غير مسموح")}`);
       }
     });
 
